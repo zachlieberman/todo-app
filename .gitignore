@@ -1,0 +1,6 @@
+# Build artifacts
+bootstrap
+.aws-sam/
+
+# SAM deploy config (contains region/stack names — run `sam deploy --guided` to generate)
+samconfig.toml

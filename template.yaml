@@ -1,0 +1,95 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Parameters:
+  TableName:
+    Type: String
+    Default: "todo-table"
+    Description: "The name of the DynamoDB table to store todo items"
+
+Resources:
+  TodoTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref TableName
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: true
+      AttributeDefinitions:
+        - AttributeName: "id"
+          AttributeType: "S"
+      KeySchema:
+        - AttributeName: "id"
+          KeyType: "HASH"
+
+  Handler:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: bootstrap
+      Runtime: provided.al2023
+      Environment:
+        Variables:
+          DYNAMODB_TABLE_NAME: !Ref TableName
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TableName
+      Events:
+        GetTodo:
+          Type: Api
+          Properties:
+            Path: /todos/{id}
+            Method: get
+            Auth:
+              Authorizer: AWS_IAM
+
+        GetAllTodos:
+          Type: Api
+          Properties:
+            Path: /todos
+            Method: get
+            Auth:
+              Authorizer: AWS_IAM
+
+        CreateTodo:
+          Type: Api
+          Properties:
+            Path: /todos
+            Method: post
+            Auth:
+              Authorizer: AWS_IAM
+
+        UpdateTodo:
+          Type: Api
+          Properties:
+            Path: /todos/{id}
+            Method: put
+            Auth:
+              Authorizer: AWS_IAM
+
+        DeleteTodo:
+          Type: Api
+          Properties:
+            Path: /todos/{id}
+            Method: delete
+            Auth:
+              Authorizer: AWS_IAM
+
+        PatchTodo:
+          Type: Api
+          Properties:
+            Path: /todos/{id}
+            Method: patch
+            Auth:
+              Authorizer: AWS_IAM
+
+        OptionsTodos:
+          Type: Api
+          Properties:
+            Path: /todos
+            Method: options
+
+        OptionsTodo:
+          Type: Api
+          Properties:
+            Path: /todos/{id}
+            Method: options

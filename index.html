@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo App</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+
+    h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: #444;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid #e5e5e5;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #555;
+      margin-bottom: 4px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d5d5d5;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fafafa;
+      transition: border 0.15s;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #6366f1;
+      background: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 64px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .field {
+      margin-bottom: 0.75rem;
+    }
+
+    button {
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: #6366f1;
+      color: #fff;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: #4f46e5;
+    }
+
+    .btn-primary:disabled {
+      background: #a5b4fc;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #d5d5d5;
+      color: #444;
+    }
+
+    .btn-outline:hover {
+      background: #f5f5f5;
+    }
+
+    .btn-danger {
+      background: transparent;
+      border: 1px solid #fca5a5;
+      color: #dc2626;
+    }
+
+    .btn-danger:hover {
+      background: #fef2f2;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .creds-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .creds-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .todo-list {
+      margin-top: 1rem;
+    }
+
+    .todo-item {
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid #e5e5e5;
+      padding: 1rem 1.25rem;
+      margin-bottom: 0.625rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .todo-item.completed {
+      opacity: 0.55;
+    }
+
+    .todo-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #d5d5d5;
+      flex-shrink: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      transition: all 0.15s;
+    }
+
+    .todo-check.checked {
+      background: #6366f1;
+      border-color: #6366f1;
+    }
+
+    .todo-check.checked::after {
+      content: '';
+      display: block;
+      width: 6px;
+      height: 10px;
+      border: 2px solid #fff;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg) translateY(-1px);
+    }
+
+    .todo-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .todo-title {
+      font-weight: 500;
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+    }
+
+    .todo-desc {
+      font-size: 0.85rem;
+      color: #666;
+      margin-bottom: 4px;
+    }
+
+    .todo-meta {
+      font-size: 0.75rem;
+      color: #999;
+    }
+
+    .todo-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status {
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .status.error {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fca5a5;
+    }
+
+    .status.success {
+      background: #f0fdf4;
+      color: #16a34a;
+      border: 1px solid #86efac;
+    }
+
+    .status.loading {
+      background: #f5f3ff;
+      color: #6366f1;
+      border: 1px solid #c4b5fd;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 3rem 0;
+      color: #999;
+      font-size: 0.9rem;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 440px;
+      margin: 1rem;
+    }
+
+    .modal h2 {
+      margin-bottom: 1rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+      margin-top: 1rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 500;
+    }
+
+    .tag-due {
+      background: #fef9c3;
+      color: #a16207;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Todo App</h1>
+
+    <div class="card">
+      <h2>AWS credentials</h2>
+      <div class="creds-row">
+        <div class="field">
+          <label>Access Key ID</label>
+          <input type="password" id="accessKey" placeholder="AKIA..." autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Secret Access Key</label>
+          <input type="password" id="secretKey" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Region</label>
+          <input type="text" id="region" value="us-west-2">
+        </div>
+      </div>
+      <div class="field">
+        <label>API base URL</label>
+        <input type="text" id="apiUrl" value="https://your-api-id.execute-api.your-region.amazonaws.com/prod">
+      </div>
+      <button class="btn-primary" onclick="loadTodos()">Connect &amp; load todos</button>
+    </div>
+
+    <div id="status-msg" class="hidden"></div>
+
+    <div class="card hidden" id="create-card">
+      <div class="section-header">
+        <h2>New todo</h2>
+      </div>
+      <div class="field">
+        <label>Title *</label>
+        <input type="text" id="new-title" placeholder="What needs to be done?">
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea id="new-desc" placeholder="Optional details..."></textarea>
+      </div>
+      <div class="field">
+        <label>Due date (optional)</label>
+        <input type="datetime-local" id="new-due">
+      </div>
+      <button class="btn-primary" id="create-btn" onclick="createTodo()">Add todo</button>
+    </div>
+
+    <div id="todo-list" class="todo-list"></div>
+  </div>
+
+  <div id="edit-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <h2>Edit todo</h2>
+      <input type="hidden" id="edit-id">
+      <div class="field">
+        <label>Title *</label>
+        <input type="text" id="edit-title">
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea id="edit-desc"></textarea>
+      </div>
+      <div class="field">
+        <label>Due date (optional)</label>
+        <input type="datetime-local" id="edit-due">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-outline" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveEdit()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function hmacKey(key, data) {
+      const k = typeof key === 'string' ? new TextEncoder().encode(key) : key;
+      const cryptoKey = await crypto.subtle.importKey('raw', k, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      return crypto.subtle.sign('HMAC', cryptoKey, new TextEncoder().encode(data));
+    }
+
+    async function sha256hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function toHex(buf) {
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function signedFetch(method, path, body) {
+      const accessKey = document.getElementById('accessKey').value.trim();
+      const secretKey = document.getElementById('secretKey').value.trim();
+      const region = document.getElementById('region').value.trim();
+      const base = document.getElementById('apiUrl').value.trim().replace(/\/$/, '');
+
+      const url = base + path;
+      const urlObj = new URL(url);
+      const now = new Date();
+      const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '').replace(/Z$/, 'Z');
+      const dateStamp = amzDate.slice(0, 8);
+      const host = urlObj.host;
+      const canonicalUri = urlObj.pathname;
+      const canonicalQS = [...urlObj.searchParams.entries()].sort().map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v)).join('&');
+      const bodyStr = body ? JSON.stringify(body) : '';
+      const payloadHash = await sha256hex(bodyStr);
+
+      const canonicalHeaders = `host:${host}\nx-amz-date:${amzDate}\n`;
+      const signedHeaders = 'host;x-amz-date';
+      const canonicalReq = [method, canonicalUri, canonicalQS, canonicalHeaders, signedHeaders, payloadHash].join('\n');
+      const credScope = `${dateStamp}/${region}/execute-api/aws4_request`;
+      const stringToSign = `AWS4-HMAC-SHA256\n${amzDate}\n${credScope}\n${await sha256hex(canonicalReq)}`;
+
+      let sigKey = await hmacKey('AWS4' + secretKey, dateStamp);
+      sigKey = await hmacKey(sigKey, region);
+      sigKey = await hmacKey(sigKey, 'execute-api');
+      sigKey = await hmacKey(sigKey, 'aws4_request');
+      const sig = toHex(await hmacKey(sigKey, stringToSign));
+
+      const auth = `AWS4-HMAC-SHA256 Credential=${accessKey}/${credScope}, SignedHeaders=${signedHeaders}, Signature=${sig}`;
+
+      const headers = {
+        'Authorization': auth,
+        'x-amz-date': amzDate,
+        'Content-Type': 'application/json'
+      };
+
+      const opts = { method, headers };
+      if (bodyStr) opts.body = bodyStr;
+      return fetch(url, opts);
+    }
+
+    function showStatus(msg, type) {
+      const el = document.getElementById('status-msg');
+      el.textContent = msg;
+      el.className = `status ${type}`;
+      el.classList.remove('hidden');
+      if (type !== 'loading') setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return null;
+      return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function renderTodos(todos) {
+      const list = document.getElementById('todo-list');
+      if (!todos.length) {
+        list.innerHTML = '<div class="empty">No todos yet — create one above.</div>';
+        return;
+      }
+      const sorted = [...todos].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      list.innerHTML = sorted.map(t => `
+    <div class="todo-item ${t.completed ? 'completed' : ''}" id="item-${t.id}">
+      <div class="todo-check ${t.completed ? 'checked' : ''}" onclick="toggleComplete('${t.id}')"></div>
+      <div class="todo-body">
+        <div class="todo-title">${escHtml(t.title)}</div>
+        ${t.description ? `<div class="todo-desc">${escHtml(t.description)}</div>` : ''}
+        <div class="todo-meta">
+          Created ${fmtDate(t.created_at)}
+          ${t.due_date ? `&nbsp;·&nbsp;<span class="tag tag-due">Due ${fmtDate(t.due_date)}</span>` : ''}
+        </div>
+      </div>
+      <div class="todo-actions">
+        <button class="btn-outline btn-sm" onclick="openEdit(${JSON.stringify(t).replace(/"/g, '&quot;')})">Edit</button>
+        <button class="btn-danger btn-sm" onclick="deleteTodo('${t.id}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    let todosCache = [];
+
+    async function loadTodos() {
+      showStatus('Loading...', 'loading');
+      try {
+        const res = await signedFetch('GET', '/todos');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        todosCache = data || [];
+        renderTodos(todosCache);
+        document.getElementById('create-card').classList.remove('hidden');
+        showStatus(`Loaded ${todosCache.length} todo${todosCache.length !== 1 ? 's' : ''}`, 'success');
+      } catch (e) {
+        showStatus('Failed to load: ' + e.message, 'error');
+      }
+    }
+
+    async function createTodo() {
+      const title = document.getElementById('new-title').value.trim();
+      if (!title) { showStatus('Title is required', 'error'); return; }
+      const desc = document.getElementById('new-desc').value.trim();
+      const due = document.getElementById('new-due').value;
+      const body = { title };
+      if (desc) body.description = desc;
+      if (due) body.due_date = new Date(due).toISOString();
+
+      const btn = document.getElementById('create-btn');
+      btn.disabled = true;
+      showStatus('Creating...', 'loading');
+      try {
+        const res = await signedFetch('POST', '/todos', body);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const item = await res.json();
+        todosCache.unshift(item);
+        renderTodos(todosCache);
+        document.getElementById('new-title').value = '';
+        document.getElementById('new-desc').value = '';
+        document.getElementById('new-due').value = '';
+        showStatus('Todo created', 'success');
+      } catch (e) {
+        showStatus('Failed to create: ' + e.message, 'error');
+      }
+      btn.disabled = false;
+    }
+
+    async function toggleComplete(id) {
+      try {
+        const res = await signedFetch('PATCH', `/todos/${id}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const updated = await res.json();
+        todosCache = todosCache.map(t => t.id === id ? updated : t);
+        renderTodos(todosCache);
+      } catch (e) {
+        showStatus('Failed to update: ' + e.message, 'error');
+      }
+    }
+
+    async function deleteTodo(id) {
+      if (!confirm('Delete this todo?')) return;
+      try {
+        const res = await signedFetch('DELETE', `/todos/${id}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        todosCache = todosCache.filter(t => t.id !== id);
+        renderTodos(todosCache);
+        showStatus('Deleted', 'success');
+      } catch (e) {
+        showStatus('Failed to delete: ' + e.message, 'error');
+      }
+    }
+
+    function openEdit(todo) {
+      document.getElementById('edit-id').value = todo.id;
+      document.getElementById('edit-title').value = todo.title;
+      document.getElementById('edit-desc').value = todo.description || '';
+      document.getElementById('edit-due').value = todo.due_date ? new Date(todo.due_date).toISOString().slice(0, 16) : '';
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('edit-modal').classList.add('hidden');
+    }
+
+    async function saveEdit() {
+      const id = document.getElementById('edit-id').value;
+      const title = document.getElementById('edit-title').value.trim();
+      if (!title) { showStatus('Title is required', 'error'); return; }
+      const desc = document.getElementById('edit-desc').value.trim();
+      const due = document.getElementById('edit-due').value;
+      const body = { title };
+      if (desc) body.description = desc;
+      if (due) body.due_date = new Date(due).toISOString();
+
+      showStatus('Saving...', 'loading');
+      try {
+        const res = await signedFetch('PUT', `/todos/${id}`, body);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const updated = await res.json();
+        todosCache = todosCache.map(t => t.id === id ? updated : t);
+        renderTodos(todosCache);
+        closeModal();
+        showStatus('Saved', 'success');
+      } catch (e) {
+        showStatus('Failed to save: ' + e.message, 'error');
+      }
+    }
+
+    document.getElementById('edit-modal').addEventListener('click', e => {
+      if (e.target === document.getElementById('edit-modal')) closeModal();
+    });
+  </script>
+</body>
+
+</html>
